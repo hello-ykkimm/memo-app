@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이모지 짝 맞추기</title>
+<style>
+  :root {
+    --accent: #6c5ce7;
+    --accent-dark: #5848d4;
+    --ink: #1c1b29;
+    --muted: #6b6a7c;
+    --soft: #f6f5ff;
+    --line: #ebeaf5;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    color: var(--ink);
+    background: radial-gradient(ellipse at 50% 0%, #ece9ff 0%, #ffffff 60%) no-repeat;
+    min-height: 100vh;
+    padding: 40px 20px;
+  }
+  .game { max-width: 560px; margin: 0 auto; text-align: center; position: relative; }
+  .sounds { display: flex; gap: 8px; justify-content: center; margin-bottom: 16px; }
+  .sound {
+    display: inline-flex; align-items: center; gap: 6px;
+    font: inherit; font-size: 14px; font-weight: 600; color: var(--ink);
+    padding: 8px 16px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: #fff; transition: background .2s, opacity .2s;
+  }
+  .sound .ico { font-size: 16px; }
+  .sound:hover { background: var(--soft); }
+  .sound.off { opacity: .45; }
+  h1 { font-size: 32px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 24px; }
+
+  .levels { display: flex; gap: 8px; justify-content: center; margin-bottom: 20px; }
+  .levels button {
+    font: inherit; font-size: 15px; font-weight: 600;
+    padding: 8px 18px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: #fff; color: var(--muted);
+    transition: all .2s;
+  }
+  .levels button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .stats { display: flex; gap: 12px; justify-content: center; margin-bottom: 24px; }
+  .stat {
+    flex: 1; background: var(--soft); border: 1px solid var(--line);
+    border-radius: 16px; padding: 12px 8px;
+  }
+  .stat span { display: block; font-size: 12px; color: var(--muted); }
+  .stat b { font-size: 20px; font-variant-numeric: tabular-nums; }
+
+  .board { display: grid; gap: 10px; }
+  .card { aspect-ratio: 1; perspective: 600px; cursor: pointer; background: none; border: none; }
+  .inner {
+    position: relative; width: 100%; height: 100%;
+    transform-style: preserve-3d; transition: transform .45s;
+  }
+  .card.flipped .inner, .card.matched .inner { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0; backface-visibility: hidden;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 16px; font-size: clamp(28px, 8vw, 44px);
+  }
+  .front { background: var(--accent); color: rgba(255,255,255,.6); font-weight: 700; }
+  .back { background: #fff; border: 2px solid var(--line); transform: rotateY(180deg); }
+  .card.matched .back {
+    background: var(--soft); border-color: var(--accent);
+    animation: sparkle .5s .4s ease-in-out 2;  /* 뒤집힘이 끝난 뒤 2번 반짝 */
+  }
+  @keyframes sparkle {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(108,92,231,0); border-color: var(--accent); }
+    50% { border-color: #a29bfe; box-shadow: 0 0 0 3px rgba(108,92,231,.3), 0 0 20px 5px rgba(162,155,254,.8); }
+  }
+
+  /* 무지개 라이팅: 테두리를 따라 한 바퀴 빠르게 회전 */
+  @property --a { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+  .card.matched .back::after {
+    content: ''; position: absolute; inset: -4px; border-radius: 20px; padding: 4px;
+    background: conic-gradient(from var(--a), #ff5e5e, #ffc43d, #3ddc84, #3fa9f5, #b36bff, #ff5e5e);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    filter: drop-shadow(0 0 5px rgba(255,255,255,.7));
+    opacity: 0; pointer-events: none;
+    animation: rainbowSpin .7s .4s linear 1 both;
+  }
+  @keyframes rainbowSpin {
+    0%   { --a: 0deg;   opacity: 1; }
+    85%  { opacity: 1; }
+    100% { --a: 360deg; opacity: 0; }
+  }
+
+  /* 틀렸을 때 좌우로 흔들기 */
+  .card.wrong { animation: shake .35s ease-in-out; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    15% { transform: translateX(-8px) rotate(-2deg); }
+    35% { transform: translateX(8px) rotate(2deg); }
+    55% { transform: translateX(-6px) rotate(-1.5deg); }
+    75% { transform: translateX(6px) rotate(1.5deg); }
+  }
+  .card:hover .front { background: var(--accent-dark); }
+
+  .modal {
+    position: fixed; inset: 0; background: rgba(28,27,41,.45);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal.show { display: flex; }
+  .modal-box {
+    background: #fff; border-radius: 24px; padding: 40px 32px;
+    max-width: 360px; width: 100%;
+  }
+  .modal-box .emoji { font-size: 48px; }
+  .modal-box h2 { font-size: 26px; margin: 12px 0 8px; }
+  .modal-box p { color: var(--muted); margin-bottom: 4px; }
+  .modal-box .record { color: var(--accent); font-weight: 700; min-height: 1.6em; }
+  .btn {
+    margin-top: 24px; font: inherit; font-size: 16px; font-weight: 600;
+    background: var(--accent); color: #fff; border: none; cursor: pointer;
+    padding: 14px 32px; border-radius: 999px; transition: background .2s;
+  }
+  .btn:hover { background: var(--accent-dark); }
+</style>
+</head>
+<body>
+<div class="game">
+  <div class="sounds">
+    <button class="sound" id="music" aria-label="배경음 켜기/끄기"><span class="ico">🎵</span>배경음</button>
+    <button class="sound" id="sfx" aria-label="효과음 켜기/끄기"><span class="ico">🔊</span>효과음</button>
+  </div>
+  <h1>이모지 짝 맞추기</h1>
+  <div class="levels" id="levels">
+    <button data-level="easy">쉬움 3×4</button>
+    <button data-level="normal" class="active">보통 4×4</button>
+    <button data-level="hard">어려움 6×6</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><span>시도</span><b id="tries">0</b></div>
+    <div class="stat"><span>시간</span><b id="time">0:00</b></div>
+    <div class="stat"><span>최고 기록</span><b id="best">-</b></div>
+  </div>
+  <div class="board" id="board"></div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <div class="emoji">🎉</div>
+    <h2>모두 맞췄어요!</h2>
+    <p id="result"></p>
+    <p class="record" id="record"></p>
+    <button class="btn" id="again">다시 하기</button>
+  </div>
+</div>
+
+<script>
+const LEVELS = {
+  easy:   { cols: 3, pairs: 6 },
+  normal: { cols: 4, pairs: 8 },
+  hard:   { cols: 6, pairs: 18 }
+};
+const EMOJIS = ['🍎','🐶','🚀','🎸','🌈','🍕','⚽','🐱','🌸','🎲','🍩','🦊','🐼','🍉','🎈','🐸','🍓','🎧','🌙'];
+
+const $ = id => document.getElementById(id);
+const board = $('board');
+let level = 'normal';
+let first = null, locked = false;
+let tries = 0, matchedPairs = 0;
+let timer = null, startTime = 0;
+
+function store(key, val) {
+  try {
+    if (val === undefined) return localStorage.getItem(key);
+    localStorage.setItem(key, val);
+  } catch (e) { return null; }
+}
+const bestKey = () => 'memory-best-' + level;
+
+// ---- 사운드 (Web Audio로 직접 합성, 외부 파일 없음) ----
+const Sound = (() => {
+  let ctx = null, master = null, musicTimer = null, step = 0, nextTime = 0;
+  let musicOff = store('memory-music-off') === '1';
+  let sfxOff = store('memory-sfx-off') === '1';
+  const STEP = 0.32;
+  const MELODY = [523.25, 659.25, 783.99, 659.25, 880, 783.99, 659.25, 587.33];
+  const BASS = [130.81, 196, 174.61, 196];
+
+  function tone(freq, start, dur, type, vol, endFreq) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, start);
+    if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, start + dur);
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.exponentialRampToValueAtTime(vol, start + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    o.connect(g); g.connect(master);
+    o.start(start); o.stop(start + dur + 0.05);
+  }
+
+  function schedule() {
+    while (nextTime < ctx.currentTime + 0.4) {
+      tone(MELODY[step % MELODY.length], nextTime, STEP * 1.6, 'triangle', 0.05);
+      if (step % 4 === 0) tone(BASS[(step / 4) % BASS.length], nextTime, STEP * 3.6, 'sine', 0.07);
+      nextTime += STEP;
+      step++;
+    }
+  }
+  function startMusic() {
+    if (!ctx || musicTimer || musicOff) return;
+    nextTime = ctx.currentTime + 0.05;
+    schedule();
+    musicTimer = setInterval(schedule, 100);
+  }
+  function stopMusic() { clearInterval(musicTimer); musicTimer = null; }
+
+  const SFX = {
+    flip()     { const t = ctx.currentTime; tone(520, t, 0.1, 'sine', 0.18, 780); },
+    match()    { const t = ctx.currentTime; tone(659.25, t, 0.18, 'triangle', 0.2); tone(880, t + 0.1, 0.28, 'triangle', 0.2); },
+    mismatch() { const t = ctx.currentTime; tone(240, t, 0.3, 'sawtooth', 0.08, 130); },
+    win()      { const t = ctx.currentTime; [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, t + i * 0.12, 0.4, 'triangle', 0.2)); }
+  };
+
+  return {
+    musicOff: () => musicOff,
+    sfxOff: () => sfxOff,
+    unlock() {
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        ctx = new AC();
+        master = ctx.createGain();
+        master.gain.value = 0.8;
+        master.connect(ctx.destination);
+      }
+      if (ctx.state === 'suspended') ctx.resume();
+      startMusic();
+    },
+    play(name) { if (ctx && !sfxOff) SFX[name](); },
+    toggleMusic() {
+      musicOff = !musicOff;
+      store('memory-music-off', musicOff ? '1' : '0');
+      if (musicOff) stopMusic(); else this.unlock();
+    },
+    toggleSfx() {
+      sfxOff = !sfxOff;
+      store('memory-sfx-off', sfxOff ? '1' : '0');
+      if (!sfxOff) this.unlock();
+    },
+    pause() { if (ctx) { stopMusic(); ctx.suspend(); } },
+    resume() { if (ctx) { ctx.resume(); startMusic(); } }
+  };
+})();
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function fmt(sec) {
+  return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+}
+
+function showBest() {
+  const b = store(bestKey());
+  $('best').textContent = b ? b + '회' : '-';
+}
+
+function stopTimer() { clearInterval(timer); timer = null; }
+
+function startGame() {
+  stopTimer();
+  first = null; locked = false; tries = 0; matchedPairs = 0;
+  $('tries').textContent = 0;
+  $('time').textContent = '0:00';
+  $('modal').classList.remove('show');
+  showBest();
+
+  const { cols, pairs } = LEVELS[level];
+  const picked = shuffle([...EMOJIS]).slice(0, pairs);
+  const deck = shuffle([...picked, ...picked]);
+  board.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+  board.innerHTML = '';
+  deck.forEach(emoji => {
+    const card = document.createElement('button');
+    card.className = 'card';
+    card.dataset.emoji = emoji;
+    card.innerHTML = '<div class="inner"><div class="face front">?</div><div class="face back">' + emoji + '</div></div>';
+    card.addEventListener('click', () => flip(card));
+    board.appendChild(card);
+  });
+}
+
+function flip(card) {
+  if (locked || card === first || card.classList.contains('matched')) return;
+  if (!timer) {
+    startTime = Date.now();
+    timer = setInterval(() => {
+      $('time').textContent = fmt(Math.floor((Date.now() - startTime) / 1000));
+    }, 250);
+  }
+  card.classList.add('flipped');
+  Sound.play('flip');
+  if (!first) { first = card; return; }
+
+  tries++;
+  $('tries').textContent = tries;
+  const second = card;
+  if (first.dataset.emoji === second.dataset.emoji) {
+    first.classList.add('matched'); second.classList.add('matched');
+    first.classList.remove('flipped'); second.classList.remove('flipped');
+    first = null;
+    setTimeout(() => Sound.play('match'), 150);
+    if (++matchedPairs === LEVELS[level].pairs) setTimeout(finish, 600);
+  } else {
+    locked = true;
+    const f = first;
+    setTimeout(() => {  // 뒤집힘이 끝난 뒤 흔들기 + 효과음
+      f.classList.add('wrong'); second.classList.add('wrong');
+      Sound.play('mismatch');
+    }, 450);
+    setTimeout(() => {
+      f.classList.remove('flipped', 'wrong'); second.classList.remove('flipped', 'wrong');
+      first = null; locked = false;
+    }, 900);
+  }
+}
+
+function finish() {
+  stopTimer();
+  Sound.play('win');
+  const sec = Math.floor((Date.now() - startTime) / 1000);
+  $('time').textContent = fmt(sec);
+  $('result').textContent = `시도 ${tries}회 · 시간 ${fmt(sec)}`;
+  const prev = parseInt(store(bestKey()), 10);
+  if (!prev || tries < prev) {
+    store(bestKey(), tries);
+    $('record').textContent = '🏆 새로운 최고 기록!';
+  } else {
+    $('record').textContent = '';
+  }
+  showBest();
+  $('modal').classList.add('show');
+}
+
+$('levels').addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  level = btn.dataset.level;
+  document.querySelectorAll('#levels button').forEach(b => b.classList.toggle('active', b === btn));
+  startGame();
+});
+$('again').addEventListener('click', startGame);
+
+// 브라우저 정책상 소리는 첫 사용자 조작 후에 시작
+document.addEventListener('pointerdown', () => Sound.unlock(), { once: true });
+const musicBtn = $('music'), sfxBtn = $('sfx');
+function syncSoundBtns() {
+  musicBtn.querySelector('.ico').textContent = Sound.musicOff() ? '🔕' : '🎵';
+  musicBtn.classList.toggle('off', Sound.musicOff());
+  sfxBtn.querySelector('.ico').textContent = Sound.sfxOff() ? '🔇' : '🔊';
+  sfxBtn.classList.toggle('off', Sound.sfxOff());
+}
+musicBtn.addEventListener('click', () => { Sound.toggleMusic(); syncSoundBtns(); });
+sfxBtn.addEventListener('click', () => { Sound.toggleSfx(); syncSoundBtns(); });
+document.addEventListener('visibilitychange', () => document.hidden ? Sound.pause() : Sound.resume());
+syncSoundBtns();
+
+startGame();
+</script>
+</body>
+</html>

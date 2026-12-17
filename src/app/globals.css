@@ -1,0 +1,197 @@
+@import "tailwindcss";
+
+/* 디자인 토큰 — 이름은 CLAUDE.md와 같다. 슬래시(/)는 하이픈(-)으로 쓴다.
+   예) color/primary → bg-primary, surface/card → bg-surface-card,
+       space/16 → p-space-16, radius/md → rounded-md, heading/xl → text-heading-xl */
+
+/* 색: 라이트 값. 다크 값은 아래에서 바꾼다. */
+:root {
+  color-scheme: light;
+  --token-primary: #3182f6;
+  --token-surface-page: #f2f4f6;
+  --token-surface-card: #ffffff;
+  --token-text-primary: #191f28;
+  --token-text-secondary: #4e5968;
+  --token-text-muted: #8b95a1;
+  --token-text-on-primary: #ffffff;
+  --token-border-default: #e5e8eb;
+  --token-label-blue: #3182f6;
+  --token-label-blue-soft: #e8f3ff;
+  --token-label-green: #12a150;
+  --token-label-green-soft: #e3f8ec;
+  --token-label-orange: #f76808;
+  --token-label-orange-soft: #fff1e5;
+  --token-label-pink: #e5397a;
+  --token-label-pink-soft: #ffeaf1;
+}
+
+/* 다크 값. 휴대폰 설정을 따르되, 홈의 테마 버튼으로 고르면 html의 data-theme이 우선한다. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --token-primary: #4d94ff;
+    --token-surface-page: #101014;
+    --token-surface-card: #1c1c22;
+    --token-text-primary: #f1f3f5;
+    --token-text-secondary: #b3bac2;
+    --token-text-muted: #6e7783;
+    --token-text-on-primary: #ffffff;
+    --token-border-default: #2a2a33;
+    --token-label-blue: #6aa6ff;
+    --token-label-blue-soft: #1d2a40;
+    --token-label-green: #3ccb7f;
+    --token-label-green-soft: #17302a;
+    --token-label-orange: #ff9446;
+    --token-label-orange-soft: #3a2817;
+    --token-label-pink: #ff6fa2;
+    --token-label-pink-soft: #3b1d2a;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --token-primary: #4d94ff;
+  --token-surface-page: #101014;
+  --token-surface-card: #1c1c22;
+  --token-text-primary: #f1f3f5;
+  --token-text-secondary: #b3bac2;
+  --token-text-muted: #6e7783;
+  --token-text-on-primary: #ffffff;
+  --token-border-default: #2a2a33;
+  --token-label-blue: #6aa6ff;
+  --token-label-blue-soft: #1d2a40;
+  --token-label-green: #3ccb7f;
+  --token-label-green-soft: #17302a;
+  --token-label-orange: #ff9446;
+  --token-label-orange-soft: #3a2817;
+  --token-label-pink: #ff6fa2;
+  --token-label-pink-soft: #3b1d2a;
+}
+
+@theme inline {
+  /* 토큰에 없는 기본 값은 쓰지 못하게 비운다. */
+  --color-*: initial;
+  --radius-*: initial;
+  --text-*: initial;
+  --font-weight-*: initial;
+
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-primary: var(--token-primary);
+  --color-surface-page: var(--token-surface-page);
+  --color-surface-card: var(--token-surface-card);
+  --color-text-primary: var(--token-text-primary);
+  --color-text-secondary: var(--token-text-secondary);
+  --color-text-muted: var(--token-text-muted);
+  --color-text-on-primary: var(--token-text-on-primary);
+  --color-border-default: var(--token-border-default);
+  --color-label-blue: var(--token-label-blue);
+  --color-label-blue-soft: var(--token-label-blue-soft);
+  --color-label-green: var(--token-label-green);
+  --color-label-green-soft: var(--token-label-green-soft);
+  --color-label-orange: var(--token-label-orange);
+  --color-label-orange-soft: var(--token-label-orange-soft);
+  --color-label-pink: var(--token-label-pink);
+  --color-label-pink-soft: var(--token-label-pink-soft);
+
+  /* 간격: p-space-16, gap-space-8 처럼 쓴다. */
+  --spacing-space-4: 4px;
+  --spacing-space-8: 8px;
+  --spacing-space-12: 12px;
+  --spacing-space-16: 16px;
+  --spacing-space-20: 20px;
+  --spacing-space-24: 24px;
+  --spacing-space-34: 34px;
+  --spacing-space-48: 48px;
+  --spacing-space-64: 64px;
+
+  /* 모서리 */
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-full: 999px;
+
+  /* 글꼴 */
+  --font-sans: var(--font-noto-sans-kr), "Noto Sans KR", sans-serif;
+
+  /* 글자 굵기 */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+
+  /* 텍스트 스타일: text-heading-xl 한 클래스로 크기·줄 높이·자간·굵기가 함께 적용된다. */
+  --text-heading-xl: 28px;
+  --text-heading-xl--line-height: 38px;
+  --text-heading-xl--letter-spacing: -0.8px;
+  --text-heading-xl--font-weight: 700;
+
+  --text-heading-lg: 26px;
+  --text-heading-lg--line-height: 36px;
+  --text-heading-lg--letter-spacing: -0.8px;
+  --text-heading-lg--font-weight: 700;
+
+  --text-title-lg: 20px;
+  --text-title-lg--line-height: 28px;
+  --text-title-lg--letter-spacing: -0.4px;
+  --text-title-lg--font-weight: 700;
+
+  --text-title-md: 17px;
+  --text-title-md--line-height: 24px;
+  --text-title-md--letter-spacing: -0.3px;
+  --text-title-md--font-weight: 700;
+
+  --text-label-md: 15px;
+  --text-label-md--line-height: 22px;
+  --text-label-md--letter-spacing: -0.2px;
+  --text-label-md--font-weight: 700;
+
+  --text-body-md: 16px;
+  --text-body-md--line-height: 28px;
+  --text-body-md--letter-spacing: -0.2px;
+  --text-body-md--font-weight: 400;
+
+  --text-body-md-bold: 16px;
+  --text-body-md-bold--line-height: 28px;
+  --text-body-md-bold--letter-spacing: 0px;
+  --text-body-md-bold--font-weight: 700;
+
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 20px;
+  --text-body-sm--letter-spacing: -0.1px;
+  --text-body-sm--font-weight: 400;
+
+  --text-caption-md: 15px;
+  --text-caption-md--line-height: 22px;
+  --text-caption-md--letter-spacing: -0.2px;
+  --text-caption-md--font-weight: 500;
+
+  --text-caption-sm: 13px;
+  --text-caption-sm--line-height: 18px;
+  --text-caption-sm--letter-spacing: 0px;
+  --text-caption-sm--font-weight: 500;
+
+  --text-button-md: 17px;
+  --text-button-md--line-height: 24px;
+  --text-button-md--letter-spacing: -0.2px;
+  --text-button-md--font-weight: 700;
+}
+
+body {
+  background: var(--token-surface-page);
+  color: var(--token-text-primary);
+  font-family: var(--font-sans);
+  /* 한글은 단어 중간에서 줄을 바꾸지 않는다. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/* 아이콘은 선 아이콘이다. 색은 글자색을 따른다. */
+@layer base {
+  svg {
+    fill: none;
+    stroke: currentColor;
+  }
+}
+

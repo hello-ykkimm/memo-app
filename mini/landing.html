@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumo — 생각보다 빠른 AI 메모 앱</title>
+<style>
+  :root {
+    --accent: #6c5ce7;
+    --accent-dark: #5848d4;
+    --ink: #1c1b29;
+    --muted: #6b6a7c;
+    --bg: #ffffff;
+    --soft: #f6f5ff;
+    --line: #ebeaf5;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 32px; }
+
+  .btn {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    text-decoration: none;
+    font-size: 17px;
+    font-weight: 600;
+    padding: 16px 36px;
+    border-radius: 999px;
+    transition: background .2s, transform .2s;
+  }
+  .btn:hover { background: var(--accent-dark); transform: translateY(-2px); }
+
+  /* Hero */
+  .hero {
+    text-align: center;
+    padding: 160px 0 140px;
+    background: radial-gradient(ellipse at 50% 0%, #ece9ff 0%, #ffffff 65%);
+  }
+  .brand {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: var(--accent);
+    margin-bottom: 28px;
+  }
+  .hero h1 {
+    font-size: 64px;
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 24px;
+  }
+  .hero p {
+    font-size: 20px;
+    color: var(--muted);
+    margin-bottom: 48px;
+  }
+
+  /* Features */
+  .features { padding: 120px 0; }
+  .features h2, .cta h2 {
+    text-align: center;
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 64px;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+  }
+  .card {
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 44px 32px;
+  }
+  .card .icon { font-size: 40px; margin-bottom: 24px; }
+  .card h3 { font-size: 22px; font-weight: 700; margin-bottom: 12px; }
+  .card p { font-size: 16px; color: var(--muted); }
+
+  /* Bottom CTA */
+  .cta {
+    text-align: center;
+    padding: 120px 0;
+    background: linear-gradient(135deg, #ece9ff 0%, #f6f5ff 100%);
+  }
+  .cta h2 { margin-bottom: 40px; }
+
+  footer {
+    text-align: center;
+    padding: 40px 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  @media (max-width: 768px) {
+    .wrap { padding: 0 24px; }
+    .hero { padding: 96px 0 88px; }
+    .hero h1 { font-size: 40px; }
+    .hero p { font-size: 17px; }
+    .features, .cta { padding: 80px 0; }
+    .features h2, .cta h2 { font-size: 28px; margin-bottom: 40px; }
+    .cards { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="brand">Lumo</div>
+    <h1>생각보다 빠른<br>AI 메모 앱</h1>
+    <p>떠오른 생각을 적는 순간, AI가 정리까지 끝냅니다.</p>
+    <a class="btn" href="#start">무료로 시작하기</a>
+  </div>
+</section>
+
+<section class="features">
+  <div class="wrap">
+    <h2>메모에 필요한 건 이 세 가지뿐</h2>
+    <div class="cards">
+      <div class="card">
+        <div class="icon">⚡</div>
+        <h3>즉시 기록</h3>
+        <p>앱을 열면 바로 입력 상태.<br>생각이 사라지기 전에 담아두세요.</p>
+      </div>
+      <div class="card">
+        <div class="icon">✨</div>
+        <h3>AI 자동 정리</h3>
+        <p>흩어진 메모를 요약하고 태그를 달아<br>알아서 깔끔하게 묶어줍니다.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🔍</div>
+        <h3>똑똑한 검색</h3>
+        <p>단어가 기억나지 않아도 괜찮아요.<br>의미로 찾아 바로 보여드립니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta" id="start">
+  <div class="wrap">
+    <h2>지금, 첫 메모를 남겨보세요</h2>
+    <a class="btn" href="#start">무료로 시작하기</a>
+  </div>
+</section>
+
+<footer>© 2026 Lumo. All rights reserved.</footer>
+
+</body>
+</html>
