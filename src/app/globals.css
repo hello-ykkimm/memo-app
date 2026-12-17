@@ -7,7 +7,7 @@
 /* 색: 라이트 값. 다크 값은 아래에서 바꾼다. */
 :root {
   color-scheme: light;
-  --token-primary: #3182f6;
+  --token-primary: #e5397a;
   --token-surface-page: #f2f4f6;
   --token-surface-card: #ffffff;
   --token-text-primary: #191f28;
@@ -29,7 +29,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --token-primary: #4d94ff;
+    --token-primary: #ff6fa2;
     --token-surface-page: #101014;
     --token-surface-card: #1c1c22;
     --token-text-primary: #f1f3f5;
@@ -50,7 +50,7 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --token-primary: #4d94ff;
+  --token-primary: #ff6fa2;
   --token-surface-page: #101014;
   --token-surface-card: #1c1c22;
   --token-text-primary: #f1f3f5;

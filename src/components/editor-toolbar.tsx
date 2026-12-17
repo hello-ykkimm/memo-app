@@ -27,7 +27,7 @@ export function EditorToolbar({ active, onFormat }: EditorToolbarProps) {
           onClick={() => onFormat(format)}
           className={`flex h-9 items-center justify-center rounded-sm px-space-12 text-label-md whitespace-nowrap ${
             active.has(format)
-              ? "bg-label-blue-soft text-primary"
+              ? "bg-label-pink-soft text-primary"
               : "text-text-secondary"
           }`}
         >

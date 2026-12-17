@@ -4,7 +4,7 @@
 
 | 변수 | Light | Dark |
 |---|---|---|
-| color/primary | #3182f6 | #4d94ff |
+| color/primary | #e5397a | #ff6fa2 |
 | surface/page | #f2f4f6 | #101014 |
 | surface/card | #ffffff | #1c1c22 |
 | text/primary | #191f28 | #f1f3f5 |

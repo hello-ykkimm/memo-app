@@ -116,7 +116,7 @@ export function DetailScreen({ memo }: { memo: Memo }) {
 
         <article className="flex flex-col gap-space-12 rounded-xl bg-surface-card px-space-20 py-space-24">
           <div className="flex items-center gap-space-8">
-            <Badge label={memo.label}>{memo.category}</Badge>
+            <Badge label={memo.category === "개인" ? "blue" : memo.label}>{memo.category}</Badge>
             <span className="text-caption-sm whitespace-nowrap text-text-muted">{formatCreatedAt(memo.createdAtMs)}</span>
           </div>
           <h1 className="text-heading-lg text-text-primary">{memo.title}</h1>

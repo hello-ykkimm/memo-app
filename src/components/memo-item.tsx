@@ -12,7 +12,7 @@ type MemoItemProps = {
 };
 
 // 메모 목록의 한 줄. 미리보기는 1줄까지 보이고 넘치면 말줄임. 누르면 메모 상세로 이동한다.
-// 아이콘 칸 색은 분류를 따른다. (업무 파랑, 개인 분홍, 아이디어 주황)
+// 아이콘 칸 색은 분류를 따른다. (업무 파랑, 개인 파랑, 아이디어 주황)
 export function MemoItem({ id, title, preview, date, category }: MemoItemProps) {
   return (
     <Link

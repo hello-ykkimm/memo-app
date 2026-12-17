@@ -4,7 +4,7 @@ export type Category = "업무" | "개인" | "아이디어";
 // 목록의 메모 아이콘 색은 분류가 정한다.
 export const categoryColor: Record<Category, MemoLabel> = {
   업무: "blue",
-  개인: "pink",
+  개인: "blue",
   아이디어: "orange",
 };
 
